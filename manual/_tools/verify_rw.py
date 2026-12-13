@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""옹벽 v5.1.0 독립 검증 — KDS 11 80 05 · KDS 11 60 00 (2025-12-24) 규칙을 파이썬으로 따로 옮겨
+"""옹벽 v6.1.4 이후 규칙 독립 검증 — KDS 11 80 05 · KDS 11 60 00 (2025-12-24) 규칙을 파이썬으로 따로 옮겨
    index.html 에 내장된 RWENG(node 실행)과 무작위 · 경계값 입력으로 대조한다.
    실행: python3 manual/_tools/verify_rw.py index.html [N] [--inject]"""
 import sys, json, math, random, re, subprocess, os, tempfile
@@ -16,14 +16,15 @@ def ka_c(phi, d, t, b):
     f, d, t, b = R(phi), R(d), R(t), R(b)
     root = math.sqrt(math.sin(f+d)*math.sin(f-b)/(math.cos(d+t)*math.cos(t-b)))
     return math.cos(f-t)**2/(math.cos(t)**2*math.cos(d+t)*(1+root)**2)
-CFG = {'tri': 1/3, 'qfull': False, 'trap_only': False, 'fsp_perm': 2.5}
+CFG = {'tri': 1/3, 'qfull': False, 'trap_only': False, 'fsp_perm': 2.5, 'qresist': False}
 def qdist(V, Mr, Mo, B):
     x = (Mr-Mo)/V; e = B/2-x
     if x <= 0 or x >= B: return x, e, float('inf')
     if abs(e) <= B/6 or CFG['trap_only']: return x, e, V/B*(1+6*abs(e)/B)
     return x, e, 2*V/(3*(B/2-abs(e)))
-def judge(V, H, Mr, Mo, B, mu, qa, Df):
-    x, e, qm = qdist(V, Mr, Mo, B)
+def judge(V, H, Mr, Mo, B, mu, qa, Df, Vq=0, Mq=0):   # Vq · Mq = 지지력에만 넣는 상재하중(v6.1.4)
+    x, e, qm = qdist(V+Vq, Mr+Mq, Mo, B)
+    if CFG['qresist']: V += Vq; Mr += Mq
     return {'Fo': Mr/Mo, 'Fs': mu*V/H, 'qmax': qm, 'all': Mr/Mo >= 2.0 and mu*V/H >= 1.5 and qm <= qa and Df >= 1.0}
 def gravity(p):
     H, B, a = p['H'], p['B'], p['a']; th = math.degrees(math.atan((B-a)/H)); d = 2/3*p['phi']
@@ -41,10 +42,10 @@ def cantilever(p):
     Hv = H+tf+fw*tb; K = ka_r(p['phi'], p['beta']); Ps = 0.5*K*p['gs']*Hv*Hv; Pq = K*p['q']*Hv
     sb, cb = math.sin(R(p['beta'])), math.cos(R(p['beta']))
     qw = p['q']*(B if CFG['qfull'] else fw); qx = B/2 if CFG['qfull'] else bt+tw+fw/2
-    parts = [(p['gc']*B*tf, B/2), (p['gc']*tw*H, bt+tw/2), (p['gs']*fw*H, bt+tw+fw/2), (0.5*p['gs']*fw*fw*tb, bt+tw+2*fw/3), (qw, qx), ((Ps+Pq)*sb, B)]
+    parts = [(p['gc']*B*tf, B/2), (p['gc']*tw*H, bt+tw/2), (p['gs']*fw*H, bt+tw+fw/2), (0.5*p['gs']*fw*fw*tb, bt+tw+2*fw/3), ((Ps+Pq)*sb, B)]
     V = sum(w for w, _ in parts); Mr = sum(w*x for w, x in parts)
     Mo = Ps*cb*Hv/3 + Pq*cb*Hv/2
-    return judge(V, (Ps+Pq)*cb, Mr, Mo, B, p['mu'], p['qa'], p['Df'])
+    return judge(V, (Ps+Pq)*cb, Mr, Mo, B, p['mu'], p['qa'], p['Df'], qw, qw*qx)
 def anchored(p):
     perm = p['use'] == 'perm'; fsp = CFG['fsp_perm'] if perm else 1.5; fu, fy = (0.60, 0.75) if perm else (0.65, 0.80)
     K = ka_r(p['phi'], p['beta']); Ea = (0.5*K*p['gs']*p['H']**2 + K*p['q']*p['H'])*math.cos(R(p['beta']))
@@ -97,7 +98,7 @@ C = cases(N); J = run_js(C); mis = compare(C, J)
 res = {'cases': len(C), 'by_kind': {k: sum(1 for c in C if c[0] == k) for k in ('gravity', 'cantilever', 'anchored')}, 'mismatch': len(mis), 'examples': [str(m)[:300] for m in mis[:3]]}
 if '--inject' in sys.argv:
     inj = {}
-    for name, key, val in [('중력식 삼각형 도심 2/3', 'tri', 2/3), ('상재하중 전폭 가산', 'qfull', True), ('e > B/6 사다리꼴식', 'trap_only', True), ('영구앵커 인발 Fs 2.0', 'fsp_perm', 2.0)]:
+    for name, key, val in [('중력식 삼각형 도심 2/3', 'tri', 2/3), ('상재하중 전폭 가산', 'qfull', True), ('뒷굽 상재하중을 활동 · 전도 저항에 포함', 'qresist', True), ('e > B/6 사다리꼴식', 'trap_only', True), ('영구앵커 인발 Fs 2.0', 'fsp_perm', 2.0)]:
         old = CFG[key]; CFG[key] = val; m = compare(C, J); CFG[key] = old
         inj[name] = {'mismatch': len(m), 'caught': len(m) > 0}
     res['inject'] = inj

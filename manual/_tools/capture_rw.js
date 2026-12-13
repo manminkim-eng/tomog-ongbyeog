@@ -16,7 +16,7 @@ window.__set=(o)=>Object.keys(o).forEach(k=>{document.getElementById(k).value=o[
 window.__gA=()=>{switchTab('gravity');resetGravity();__set({'g-Df':'1.0'});__date();calcCurrent();};
 window.__gB=()=>{__gA();__set({'g-Df':'0.5'});calcCurrent();};
 window.__cA=()=>{switchTab('cantilever');resetCantilever();__set({'c-Df':'1.0'});__date();calcCurrent();};
-window.__cB=()=>{__cA();__set({'c-B':'3.7'});calcCurrent();};
+window.__cB=()=>{__cA();__set({'c-B':'3.9'});calcCurrent();};
 window.__anA=()=>{switchTab('anchored');resetAnchored();__set({'an-T':'100','an-La':'8.0','an-Lf':'5.0'});__date();calcCurrent();};
 window.__anB=()=>{switchTab('anchored');resetAnchored();__date();calcCurrent();};
 window.__a4=t=>{switchTab('a4preview');selectPreviewWall(t,'a4');window.scrollTo(0,0);};
@@ -33,8 +33,8 @@ const SHOTS=[
  {id:'s08_g_df',pre:"__gB()",clip:'#g-result-panel .result-hero',to:'#g-result-panel .nb.red',post:"__gA()",m:[['nth:#g-result-panel .sbox|3','근입 0.5 m — NG'],['#g-result-panel .nb.red','보완 권고']]},
  {id:'s09_c_input',pre:"__cA()",clip:'nth:#panel-cantilever .card|0',m:[['fg:옹벽 높이','벽체 높이 H'],['fg:기초저면폭','저면폭 B'],['fg:전면 돌출','앞굽 bt'],['fg:기초 두께','저판 tf'],['fg:벽체 두께','벽체 tw'],['fg:허용지지력','qa = qu/3']]},
  {id:'s10_c_soil',clip:'nth:#panel-cantilever .card|1',m:[['fg:점착력','c'],['fg:배면경사각','β — Rankine 반영'],['fg:근입깊이','근입깊이'],['fg:fck','단면설계 별도']]},
- {id:'s11_c_ng',clip:'#c-result-panel .result-hero',to:'#c-result-panel .nb.red',m:[['nth:#c-result-panel .sbox|0','활동 1.446 — NG'],['#c-result-panel .nb.red','shear key · 저판 확대']]},
- {id:'s12_c_ok',pre:"__cB()",clip:'#c-result-panel .result-hero',to:'#c-result-panel .stat-grid',m:[['#c-result-panel .rh-num','전도 Fs'],['nth:#c-result-panel .sbox|0','활동 — B 3.7 m'],['nth:#c-result-panel .sbox|2','지반반력']]},
+ {id:'s11_c_ng',clip:'#c-result-panel .result-hero',to:'#c-result-panel .nb.red',m:[['nth:#c-result-panel .sbox|0','활동 1.338 — NG'],['#c-result-panel .nb.red','shear key · 저판 확대']]},
+ {id:'s12_c_ok',pre:"__cB()",clip:'#c-result-panel .result-hero',to:'#c-result-panel .stat-grid',m:[['#c-result-panel .rh-num','전도 Fs'],['nth:#c-result-panel .sbox|0','활동 — B 3.9 m'],['nth:#c-result-panel .sbox|2','지반반력']]},
  {id:'s13_c_diagram',clip:'card:단면 다이어그램 (역T형)',m:[]},
  {id:'s14_an_input',pre:"__anA()",clip:'nth:#panel-anchored .card|0',m:[['fg:앵커 형식','앵커 형식'],['fg:설치각도','설치각 ≥ 10°'],['fg:수평간격','수평간격'],['fg:수직간격','연직간격'],['fg:설계앵커력','설계앵커력 T'],['fg:정착장','정착장 La']]},
  {id:'s15_an_cond',clip:'nth:#panel-anchored .card|1',m:[['fg:상재하중','상재하중'],['fg:앵커 직경','천공경 D'],['fg:자유장','자유장 ≥ 4.0 m'],['fg:극한주면마찰력','τu'],['fg:사용기간','가설 / 영구'],['fg:강연선 규격','강연선 규격'],['fg:강연선 개수','가닥 수']]},
