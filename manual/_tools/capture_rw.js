@@ -3,7 +3,8 @@
 const {chromium}=require(process.env.MM_PW||'playwright');const fs=require('fs');const path=require('path');const {setup,server}=require('./serve');
 const repo=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]);fs.mkdirSync(out,{recursive:true});
 const VW=+(process.env.MM_VW||1440),VH=+(process.env.MM_VH||900),DSF=+(process.env.MM_DSF||1.25),PORT=8979;
-const HIDE='#pwa-install-banner,#pwa-banner,.pwa-banner,.pwa-update-bar,#sw-update-bar,.toast,#fab-group,.bottom-bar,.net-toast,.pwa-done-toast{display:none!important} *{animation:none!important;transition:none!important} .main-wrap{padding-bottom:20px!important} .mm-hdr{position:static!important}';
+/* 전체 화면 · 휴대폰 그림(html.mm-fabon)은 오른쪽 아래 단추를 실제처럼 모두 보이게 — 숨기면 「건물개요」가 맨 아래로 내려온다(2026-12-13) */
+const HIDE='html:not(.mm-fabon) #fab-group{display:none!important} #pwa-install-banner,#pwa-banner,.pwa-banner,.pwa-update-bar,#sw-update-bar,.toast,.bottom-bar,.net-toast,.pwa-done-toast{display:none!important} *{animation:none!important;transition:none!important} .main-wrap{padding-bottom:20px!important} .mm-hdr{position:static!important}';
 const HELP=`window.__vis=e=>e&&e.getClientRects().length>0;
 window.__find=sel=>{
  if(sel.startsWith('card:')){const t=sel.slice(5);return [...document.querySelectorAll('.card')].find(c=>__vis(c)&&c.querySelector('.card-tit')&&c.querySelector('.card-tit').textContent.includes(t))||null;}
@@ -57,6 +58,7 @@ const SHOTS=[
  await pg.addStyleTag({content:HIDE});await pg.evaluate(HELP);await pg.evaluate('__date()');await pg.waitForTimeout(300);
  const meta={};
  for(const S of SHOTS){
+  await pg.evaluate(v=>{document.documentElement.classList.toggle('mm-fabon',v);dispatchEvent(new Event('resize'));},S.clip==='viewport');await pg.waitForTimeout(250);
   if(S.pre){try{await pg.evaluate(S.pre);}catch(e){errs.push(S.id+' pre '+e.message);}}
   await pg.evaluate('__date()');
   await pg.waitForTimeout(S.wait||450);
@@ -84,7 +86,7 @@ const SHOTS=[
   __gA();__cB();__anA();switchTab('gravity');return o;});
  fs.writeFileSync(path.join(out,'_example.json'),JSON.stringify(EX,null,1));
  const mctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block',isMobile:true,hasTouch:true,locale:'ko-KR'});await setup(mctx);
- const mp=await mctx.newPage();await mp.goto(`http://127.0.0.1:${PORT}/index.html`);await mp.waitForFunction(()=>window.RWENG);await mp.waitForTimeout(1200);await mp.addStyleTag({content:HIDE});await mp.evaluate(HELP);
+ const mp=await mctx.newPage();await mp.goto(`http://127.0.0.1:${PORT}/index.html`);await mp.waitForFunction(()=>window.RWENG);await mp.waitForTimeout(1200);await mp.addStyleTag({content:HIDE});await mp.evaluate(HELP);await mp.evaluate(()=>{document.documentElement.classList.add('mm-fabon');dispatchEvent(new Event('resize'));});await mp.waitForTimeout(600);
  await mp.screenshot({path:path.join(out,'s24_mobile_main.png')});meta['s24_mobile_main']={w:390,h:844,marks:[]};
  await mp.evaluate(GA);await mp.waitForTimeout(500);await mp.evaluate(()=>{const e=document.querySelector('#g-result-panel .result-hero');window.scrollTo(0,e.getBoundingClientRect().top+scrollY-12);});await mp.waitForTimeout(400);
  await mp.screenshot({path:path.join(out,'s25_mobile_result.png')});meta['s25_mobile_result']={w:390,h:844,marks:[]};
