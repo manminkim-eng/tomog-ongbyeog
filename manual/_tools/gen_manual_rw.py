@@ -11,7 +11,7 @@ import re as _re
 VER = 'Ver-6.1'   # 매뉴얼 판 = 도구 판 6.1.x 의 이름(2026-11-25 표기 통일, 종전 Ver-5.1)
 _SW = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'sw.js')   # 대상 프로그램 판은 저장소 sw.js 캐시명에서 읽음
 REL = 'v' + _re.search(r"CACHE\s*=\s*'retwall-v(\d+\.\d+\.\d+)'", open(_SW, encoding='utf-8').read()).group(1)
-DATE = '2026-11-25'   # 매뉴얼 작성(개정)일
+DATE = '2026-12-13'   # 매뉴얼 작성(개정)일
 SRC = '2026-10-17'    # 원문 대조일 · 초판(Ver-5.1) · v5.1.0
 PDF = '옹벽구조물안전성검토시스템_사용자매뉴얼_Ver-6.1.pdf'
 APP_URL = 'https://manminkim-eng.github.io/tomog-ongbyeog/'
@@ -61,7 +61,7 @@ S_.append(f"""{EXTRA_CSS}<section class="ch" id="ch0"><h2><span class="n">00</sp
 {K(T([
  ['대상 프로그램', f'{APP} <b>MANMIN {VER}</b>({REL})'],
  ['접속 주소', f'<a href="{APP_URL}" target="_blank" rel="noopener">manminkim-eng.github.io/tomog-ongbyeog</a>'],
- ['매뉴얼 판', f'<b>{VER}</b> (화면 표기와 같은 판 번호) · 초판 Ver-5.1 {SRC} · Ver-6.1 표기 통일 {DATE} · 작성 김만민 건축사(㈜대성건축사사무소)'],
+ ['매뉴얼 판', f'<b>{VER}</b> (화면 표기와 같은 판 번호) · 초판 Ver-5.1 {SRC} · Ver-6.1 표기 통일 2026-11-25 · 계산서 그림 갱신 {DATE} · 작성 김만민 건축사(㈜대성건축사사무소)'],
  ['내려받기', f'<a href="{PDF}" download>PDF(A4)</a> · <a href="../index.html">검토 시스템 열기</a>'],
  ['근거', LAW + ' — 국가건설기준센터(kcsc.re.kr) 원문 대조(2026-10-17)'],
  ['범위', '평상시 외적 안정(활동 · 전도 · 지지력)과 근입깊이 · 앵커 내적 검토 — 전체안정성 · 침하 · 지진 시 · 수압 · 부재 단면설계는 따로 검토합니다'],
@@ -266,7 +266,8 @@ S_.append(f"""<section class="ch" id="ch5"><h2><span class="n">05</span>실무 �
 S_.append(f"""<section class="ch" id="ch6"><h2><span class="n">부록</span></h2>
 <h3 id="a1">A1. 버전 변경 내역</h3>
 {K(T([
- [f'Ver-6.1 매뉴얼 ({DATE})', f'Ver-6.1 표기 통일(2026-11-25) — 매뉴얼 제목 · 표지 · 머리 · 꼬리말 · PDF 이름 Ver-5.1 → Ver-6.1, 대상 프로그램 {REL}, 판 표기가 찍힌 그림 9장 다시 캡처(본문 · 예제 값 변경 없음)'],
+ [f'Ver-6.1 · {REL} ({DATE})', '계산서 그림 3장 다시 캡처 — v6.1.5 ~ v6.1.10 에서 바뀐 흑백 계산서 · 1쪽 정리 반영(본문 해설 · 예제 값은 그대로)'],
+ ['Ver-6.1 매뉴얼 (2026-11-25)', 'Ver-6.1 표기 통일(2026-11-25) — 매뉴얼 제목 · 표지 · 머리 · 꼬리말 · PDF 이름 Ver-5.1 → Ver-6.1, 대상 프로그램 v6.1.4, 판 표기가 찍힌 그림 9장 다시 캡처(본문 · 예제 값 변경 없음)'],
  ['Ver-6.1 · v6.1.0 ~ v6.1.4 (2026-11-12 ~ 11-23)', '입력값 경고 표시 · 계산서 「입력 확인」 줄(v6.1.0, 계산 불변), 건물개요 MM-PROJECT v1.3(v6.1.1), CDN SRI · 인쇄 공통 원본 MM-PRINT v1.1(v6.1.2 · v6.1.3), 교차검증 반영 — 성립하지 않는 입력 · 단면 판정 보류 · 캔틸레버 뒷굽 위 상재하중을 활동 · 전도 저항에서 빼고 지지력에만 넣음(안전측) · KDS 11 60 00 조항 표기 1.8(5)~(8)(v6.1.4) — v6.1.4로 캔틸레버 예제의 활동 · 전도 안전율이 바뀌었으며 본문 해설 · 예제 값은 다음 매뉴얼 개정에서 갱신'],
  ['Ver-5.1 · v5.1.10 (2026-11-09)', '「🏢 건물개요」 저장 · 불러오기 — 현장명 · 작성자을(를) 다른 MANMIN 도구와 공유, 파일 내보내기 · 가져오기(공통 원본 MM-PROJECT v1.2, 계산 변경 없음)'],
  [f'Ver-5.1 · v5.1.0 ({SRC})', 'KDS 11 80 05 · 11 60 00 원문 대조 엔진 RWENG · Coulomb 토압 · 지반반력 분포 · 근입깊이 · 앵커 가설 / 영구 · 「📘 매뉴얼」 · sw v5.1.0'],
@@ -288,6 +289,8 @@ html = render(title=f'{APP} 사용자 매뉴얼 {VER} · MANMIN',
               eyebrow='MANMIN ENGINEERING · USER MANUAL', h1=f'{APP} 사용자 매뉴얼',
               sub='형식 → 단면 · 토압 · 기초 → 활동 · 전도 · 지지력 · 근입깊이 · 앵커 → A4 검토 보고서', ver=VER, date=DATE, app_name='검토 시스템',
               pdf=PDF, toc=TOC, sections=S_, foot_note='KDS 11 80 05 · KDS 11 60 00 (2025. 12. 24. 개정)')
-html = html.replace('화면 대응 개정 2026-10-12', '화면 대응 개정 ' + SRC + ' · 판 표기 개정 ' + DATE)
+html = html.replace('화면 대응 개정 2026-10-12', '화면 대응 개정 ' + SRC + ' · 판 표기 개정 2026-11-25 · 계산서 그림 갱신 ' + DATE)
+# 배포 매뉴얼 머리 색 유지(엔진은 theme-color 에 b 색 · veil 0.0 을 씀 — 배포값 #0f766e · 0)
+html = html.replace('<meta name="theme-color" content="#134e4a">', '<meta name="theme-color" content="#0f766e">').replace('--mh-veil:0.0;', '--mh-veil:0;')
 open(os.path.join(B, 'index.html'), 'w', encoding='utf-8').write(html)
 print('manual ok', len(html))

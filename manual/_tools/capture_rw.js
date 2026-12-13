@@ -3,7 +3,7 @@
 const {chromium}=require(process.env.MM_PW||'playwright');const fs=require('fs');const path=require('path');const {setup,server}=require('./serve');
 const repo=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]);fs.mkdirSync(out,{recursive:true});
 const VW=+(process.env.MM_VW||1440),VH=+(process.env.MM_VH||900),DSF=+(process.env.MM_DSF||1.25),PORT=8979;
-const HIDE='#pwa-install-banner,#pwa-banner,.pwa-banner,.pwa-update-bar,#sw-update-bar,.toast,#fab-group,.bottom-bar,.net-toast,.pwa-done-toast{display:none!important} *{animation:none!important;transition:none!important} .main-wrap{padding-bottom:20px!important}';
+const HIDE='#pwa-install-banner,#pwa-banner,.pwa-banner,.pwa-update-bar,#sw-update-bar,.toast,#fab-group,.bottom-bar,.net-toast,.pwa-done-toast{display:none!important} *{animation:none!important;transition:none!important} .main-wrap{padding-bottom:20px!important} .mm-hdr{position:static!important}';
 const HELP=`window.__vis=e=>e&&e.getClientRects().length>0;
 window.__find=sel=>{
  if(sel.startsWith('card:')){const t=sel.slice(5);return [...document.querySelectorAll('.card')].find(c=>__vis(c)&&c.querySelector('.card-tit')&&c.querySelector('.card-tit').textContent.includes(t))||null;}
