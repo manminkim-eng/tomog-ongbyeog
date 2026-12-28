@@ -49,9 +49,15 @@ def cantilever(p):
 def anchored(p):
     perm = p['use'] == 'perm'; fsp = CFG['fsp_perm'] if perm else 1.5; fu, fy = (0.60, 0.75) if perm else (0.65, 0.80)
     K = ka_r(p['phi'], p['beta']); Ea = (0.5*K*p['gs']*p['H']**2 + K*p['q']*p['H'])*math.cos(R(p['beta']))
-    n = max(1, math.floor(p['H']/p['sv'])); Treq = Ea*p['sh']/(n*math.cos(R(p['ang'])))
+    # v6.1.18 — 단별 분담(위아래 단 중간 깊이, 첫 단 0부터 · 맨 아래 단 H까지) · 단별 필요 자유장(활동면 45°+φ/2 + max(1.5, 0.15H), 최소 4.0)
+    H, sv, a = p['H'], p['sv'], R(p['ang']); n = min(200, max(1, math.floor(H/sv))); z1 = p.get('z1') or sv/2
+    cb = math.cos(R(p['beta'])); th = R(45 + p['phi']/2); add = max(1.5, 0.15*H); Treq = 0; LfReq = 4.0
+    for i in range(n):
+        z = z1 + i*sv; t = min(H, 0 if i == 0 else z - sv/2); b = min(H, H if i == n-1 else z + sv/2); b = max(t, b)
+        Treq = max(Treq, K*cb*(p['gs']*(b*b - t*t)/2 + p['q']*(b - t))*p['sh']/math.cos(a))
+        LfReq = max(LfReq, max(0, H - z)/(math.tan(th)*math.cos(a) + math.sin(a)) + add)
     Pu = math.pi*p['D']/1000*min(p['La'], 10)*p['tau']; Tp = Pu/fsp; Tt = p['nstr']*min(fu*p['Tu1'], fy*p['Ty1'])
-    ok = Treq <= p['T'] and p['T'] <= Tp and p['T'] <= Tt and p['Lf'] >= 4 and p['La'] >= 4 and p['ang'] >= 10
+    ok = Treq <= p['T'] and p['T'] <= Tp and p['T'] <= Tt and p['Lf'] >= LfReq and p['La'] >= 4 and p['ang'] >= 10
     return {'Treq': Treq, 'Ta': min(Tp, Tt), 'all': ok}
 
 def cases(N):

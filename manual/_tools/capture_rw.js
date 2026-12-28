@@ -18,7 +18,7 @@ window.__gA=()=>{switchTab('gravity');resetGravity();__set({'g-Df':'1.0'});__dat
 window.__gB=()=>{__gA();__set({'g-Df':'0.5'});calcCurrent();};
 window.__cA=()=>{switchTab('cantilever');resetCantilever();__set({'c-Df':'1.0'});__date();calcCurrent();};
 window.__cB=()=>{__cA();__set({'c-B':'3.9'});calcCurrent();};
-window.__anA=()=>{switchTab('anchored');resetAnchored();__set({'an-T':'100','an-La':'8.0','an-Lf':'5.0'});__date();calcCurrent();};
+window.__anA=()=>{switchTab('anchored');resetAnchored();__set({'an-T':'150','an-La':'8.0','an-Lf':'5.0'});__date();calcCurrent();};
 window.__anB=()=>{switchTab('anchored');resetAnchored();__date();calcCurrent();};
 window.__a4=t=>{switchTab('a4preview');selectPreviewWall(t,'a4');window.scrollTo(0,0);};
 window.__help=t=>{if(!_helpOpen)toggleHelp();switchHelpTab(t);};`;
@@ -37,10 +37,11 @@ const SHOTS=[
  {id:'s11_c_ng',clip:'#c-result-panel .result-hero',to:'#c-result-panel .nb.red',m:[['nth:#c-result-panel .sbox|0','활동 1.338 — NG'],['#c-result-panel .nb.red','shear key · 저판 확대']]},
  {id:'s12_c_ok',pre:"__cB()",clip:'#c-result-panel .result-hero',to:'#c-result-panel .stat-grid',m:[['#c-result-panel .rh-num','전도 Fs'],['nth:#c-result-panel .sbox|0','활동 — B 3.9 m'],['nth:#c-result-panel .sbox|2','지반반력']]},
  {id:'s13_c_diagram',clip:'card:단면 다이어그램 (역T형)',m:[]},
- {id:'s14_an_input',pre:"__anA()",clip:'nth:#panel-anchored .card|0',m:[['fg:앵커 형식','앵커 형식'],['fg:설치각도','설치각 ≥ 10°'],['fg:수평간격','수평간격'],['fg:수직간격','연직간격'],['fg:설계앵커력','설계앵커력 T'],['fg:정착장','정착장 La']]},
- {id:'s15_an_cond',clip:'nth:#panel-anchored .card|1',m:[['fg:상재하중','상재하중'],['fg:앵커 직경','천공경 D'],['fg:자유장','자유장 ≥ 4.0 m'],['fg:극한주면마찰력','τu'],['fg:사용기간','가설 / 영구'],['fg:강연선 규격','강연선 규격'],['fg:강연선 개수','가닥 수']]},
+ {id:'s14_an_input',pre:"__anA()",clip:'nth:#panel-anchored .card|0',m:[['fg:앵커 형식','앵커 형식'],['fg:설치각도','설치각 ≥ 10°'],['fg:수평간격','수평간격'],['fg:수직간격','연직간격'],['fg:첫 단 깊이','첫 단 깊이 z1 — 빈칸 = 간격 ÷ 2'],['fg:설계앵커력','설계앵커력 T'],['fg:정착장','정착장 La']]},
+ {id:'s15_an_cond',clip:'nth:#panel-anchored .card|1',m:[['fg:상재하중','상재하중'],['fg:앵커 직경','천공경 D'],['fg:자유장','자유장 ≥ 필요 자유장'],['fg:극한주면마찰력','τu'],['fg:사용기간','가설 / 영구'],['fg:강연선 규격','강연선 규격'],['fg:강연선 개수','가닥 수']]},
  {id:'s16_an_hero',clip:'#an-result-panel .result-hero',to:'#an-result-panel .stat-grid',m:[['#an-result-panel .rh-num','T / Ta'],['nth:#an-result-panel .sbox|0','필요앵커력'],['nth:#an-result-panel .sbox|1','허용인발력'],['nth:#an-result-panel .sbox|2','허용인장력']]},
- {id:'s17_an_detail',clip:'card:앵커 검토 상세',m:[['row:#an-result-panel|필요앵커력','필요앵커력'],['row:#an-result-panel|허용인발력','Fs 2.5 (영구)'],['row:#an-result-panel|허용인장력','0.60Tu · 0.75Ty'],['row:#an-result-panel|자유장','자유장 4.0 m']]},
+ {id:'s17_an_detail',clip:'card:앵커 검토 상세',m:[['row:#an-result-panel|필요앵커력','필요앵커력(가장 큰 단)'],['row:#an-result-panel|허용인발력','Fs 2.5 (영구)'],['row:#an-result-panel|허용인장력','0.60Tu · 0.75Ty'],['row:#an-result-panel|자유장','필요 자유장(단별 최대)']]},
+ {id:'s17b_an_rows',clip:'card:단별 앵커력',m:[]},
  {id:'s18_an_ng',pre:"__anB()",clip:'#an-result-panel .result-hero',to:'#an-result-panel .nb.amber',post:"__anA()",m:[['nth:#an-result-panel .sbox|1','인발 부족'],['nth:#an-result-panel .sbox|3','자유장 3.0 m'],['#an-result-panel .nb.red','보완 권고'],['#an-result-panel .nb.amber','전체 안정성 — 별도 해석']]},
  {id:'s19_a4bar',pre:"__gA();__cB();__anA();__a4('gravity')",wait:900,clip:'viewport',m:[['.preview-sel-bar','형식 선택'],['.mm-btn-print','인쇄 · PDF'],['#btn-jpg','JPG 저장'],['#a4iso-content','A4 보고서']]},
  {id:'s20_a4page',clip:'#a4iso-content',m:[]},
@@ -80,7 +81,7 @@ const SHOTS=[
   meta[S.id]={w:Math.round(cl.width),h:Math.round(Math.min(cl.height,S.fixed?VH:1e9)),marks:info.marks};
   if(S.post){try{await pg.evaluate(S.post);}catch(e){errs.push(S.id+' post '+e.message);}await pg.waitForTimeout(300);}
  }
- const EX=await pg.evaluate(()=>{const pk=r=>{const o={};['allPass','Fs_o','Fs_s','qmax','e','tri','Ka','Ea','Pv','SV','SH','Mr','Mo','theta','delta','Df','B','pass_o','pass_s','pass_b','pass_d','Treq','Tpull','Tten','Ta','Pu','T','La','Lf','n_rows','pass_req','pass_pull','pass_ten','pass_Lf','pass_La','pass_ang'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k];});return o;};
+ const EX=await pg.evaluate(()=>{const pk=r=>{const o={};['allPass','Fs_o','Fs_s','qmax','e','tri','Ka','Ea','Pv','SV','SH','Mr','Mo','theta','delta','Df','B','pass_o','pass_s','pass_b','pass_d','Treq','Tavg','LfReq','Lf_need','Tpull','Tten','Ta','Pu','T','La','Lf','n_rows','pass_req','pass_pull','pass_ten','pass_Lf','pass_La','pass_ang'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k];});return o;};
   const o={};__gA();o.gA=pk(G.result);__gB();o.gB=pk(G.result);__cA();o.cA=pk(C_RES.result);__cB();o.cB=pk(C_RES.result);__anA();o.anA=pk(AN_RES.result);__anB();o.anB=pk(AN_RES.result);
   o.gOld={Fo:2.93,Fs:1.47,note:'v5.0 기본값 — 삼각형 도심 2/3 · 상재하중 전폭 · Rankine'};
   __gA();__cB();__anA();switchTab('gravity');return o;});

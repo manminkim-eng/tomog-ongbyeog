@@ -28,7 +28,7 @@ def fig(sid, caption, legend=None, alt=None, narrow=False):
     cls = 'shot narrow' if narrow else 'shot'
     return (f'<figure class="{cls}" id="fig-{sid}"><div class="frame">'
             f'<img src="images/{sid}.webp" width="{m["w"]}" height="{m["h"]}" loading="lazy" alt="{esc(alt or caption)}">'
-            + ''.join(pins) + f'</div><figcaption><span class="fno">{sid[:3].upper()}</span>{caption}</figcaption>{leg}</figure>')
+            + ''.join(pins) + f'</div><figcaption><span class="fno">{sid.split("_")[0].upper()}</span>{caption}</figcaption>{leg}</figure>')
 
 CSS = r"""
 :root{
