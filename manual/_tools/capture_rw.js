@@ -12,7 +12,7 @@ window.__find=sel=>{
  if(sel.startsWith('row:')){const [q,t]=sel.slice(4).split('|');return [...document.querySelectorAll(q+' tr')].find(g=>__vis(g)&&g.textContent.includes(t))||null;}
  if(sel.startsWith('nth:')){const [q,i]=sel.slice(4).split('|');return [...document.querySelectorAll(q)].filter(__vis)[+i]||null;}
  for(const s of sel.split(',')){const e=[...document.querySelectorAll(s)].find(__vis);if(e)return e;}return null;};
-window.__date=()=>['g-date','c-date','an-date'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='2026-10-17';});
+window.__date=()=>['g-date','c-date','an-date','re-date','bl-date'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='2026-10-17';});
 window.__set=(o)=>Object.keys(o).forEach(k=>{document.getElementById(k).value=o[k];});
 window.__gA=()=>{switchTab('gravity');resetGravity();__set({'g-Df':'1.0'});__date();calcCurrent();};
 window.__gB=()=>{__gA();__set({'g-Df':'0.5'});calcCurrent();};
@@ -20,11 +20,15 @@ window.__cA=()=>{switchTab('cantilever');resetCantilever();__set({'c-Df':'1.0'})
 window.__cB=()=>{__cA();__set({'c-B':'3.9'});calcCurrent();};
 window.__anA=()=>{switchTab('anchored');resetAnchored();__set({'an-T':'150','an-La':'8.0','an-Lf':'5.0'});__date();calcCurrent();};
 window.__anB=()=>{switchTab('anchored');resetAnchored();__date();calcCurrent();};
+window.__reA=()=>{switchTab('reinf');resetReinf();__set({'re-Fstar':'0.45','re-law25':'0'});__date();calcCurrent();};
+window.__reB=()=>{__reA();__set({'re-L':'2.4'});calcCurrent();};
+window.__blA=()=>{switchTab('block');resetBlock();__date();calcCurrent();};
+window.__blB=()=>{switchTab('block');resetBlock();__set({'bl-btype':'block','bl-H':'3.5','bl-n':'0.2','bl-t':'1.0'});__date();calcCurrent();};
 window.__a4=t=>{switchTab('a4preview');selectPreviewWall(t,'a4');window.scrollTo(0,0);};
 window.__help=t=>{if(!_helpOpen)toggleHelp();switchHelpTab(t);};`;
 const GA="__gA();window.scrollTo(0,0)";
 const SHOTS=[
- {id:'s01_overview',pre:GA,clip:'viewport',m:[['nth:.tb|0','형식 탭 3개 + A4'],['#mm-manual-btn','📘 매뉴얼'],['.sum-bar','요약 바'],['nth:#panel-gravity .card|0','입력'],['#g-result-panel .result-hero','결과']]},
+ {id:'s01_overview',pre:GA,clip:'viewport',m:[['nth:.tb|0','형식 탭 5개 + A4'],['#mm-manual-btn','📘 매뉴얼'],['.sum-bar','요약 바'],['nth:#panel-gravity .card|0','입력'],['#g-result-panel .result-hero','결과']]},
  {id:'s02_header',clip:'.hdr-shell',m:[['.hdr-h1','도구 이름 · Ver-6.1'],['#mm-manual-btn','📘 매뉴얼 — 탭 막대 끝'],['.hdr-right','KDS 11 80 05 · 11 60 00 (2025. 12. 24.)'],['.tab-bar-inner','형식 탭']]},
  {id:'s03_g_basic',clip:'nth:#panel-gravity .card|0',m:[['fg:현장명','현장명'],['fg:작성자','작성자'],['fg:작성일','작성일']]},
  {id:'s04_g_section',clip:'card:단면 제원',m:[['fg:옹벽 높이 H','높이 H'],['fg:저면폭 B','저면폭 B'],['fg:상단폭 a','상단폭 a'],['fg:배면 경사 θ','배면 경사 θ — 자동'],['fg:단위중량 γc','콘크리트 γc'],['fg:fck','fck — 단면설계 별도']]},
@@ -43,9 +47,22 @@ const SHOTS=[
  {id:'s17_an_detail',clip:'card:앵커 검토 상세',m:[['row:#an-result-panel|필요앵커력','필요앵커력(가장 큰 단)'],['row:#an-result-panel|허용인발력','Fs 2.5 (영구)'],['row:#an-result-panel|허용인장력','0.60Tu · 0.75Ty'],['row:#an-result-panel|자유장','필요 자유장(단별 최대)']]},
  {id:'s17b_an_rows',clip:'card:단별 앵커력',m:[]},
  {id:'s18_an_ng',pre:"__anB()",clip:'#an-result-panel .result-hero',to:'#an-result-panel .nb.amber',post:"__anA()",m:[['nth:#an-result-panel .sbox|1','인발 부족'],['nth:#an-result-panel .sbox|3','자유장 3.0 m'],['#an-result-panel .nb.red','보완 권고'],['#an-result-panel .nb.amber','전체 안정성 — 별도 해석']]},
+ {id:'sr0_re_basic',pre:"__reA()",clip:'nth:#panel-reinf .card|0',m:[['fg:적용 법령','건축법 대지 안 / 그 밖의 옹벽'],['fg:내진설계','내진설계 대상 여부']]},
+ {id:'sr1_re_input',clip:'nth:#panel-reinf .card|1',to:'nth:#panel-reinf .card|2',m:[['fg:옹벽 높이 H','높이 H'],['fg:보강재 길이 L','L ≥ 0.7H · 2.5 m'],['fg:보강재 수직간격','Sv ≤ 0.8 m'],['fg:보강재 종류','보강재 종류 · 감소계수'],['fg:인발저항계수','F* — 인발시험값']]},
+ {id:'sr2_re_hero',clip:'#re-result-panel .result-hero',to:'#re-result-panel .stat-grid',m:[['#re-result-panel .rh-num','파단 · 인발 Fs (최소 층)'],['nth:#re-result-panel .sbox|0','외적 활동'],['nth:#re-result-panel .sbox|3','파단'],['nth:#re-result-panel .sbox|4','인발']]},
+ {id:'sr3_re_detail',clip:'card:안정 검토 상세 (KDS 11 80 10)',m:[]},
+ {id:'sr4_re_rows',clip:'card:층별 보강재 검토',m:[]},
+ {id:'sr5_re_ng',pre:"__reB()",clip:'#re-result-panel .result-hero',to:'#re-result-panel .stat-grid',post:"__reA()",m:[['nth:#re-result-panel .sbox|4','인발 부족']]},
+ {id:'sb0_bl_basic',pre:"__blA()",clip:'nth:#panel-block .card|0',to:'nth:#panel-block .card|1',m:[['fg:쌓기 형식','찰쌓기 · 메쌓기 · 블록쌓기'],['fg:적용 법령','건축법 대지 안 / 그 밖의 옹벽'],['fg:전면 기울기','1 : n'],['fg:벽체 두께','벽체 두께 t']]},
+ {id:'sb1_bl_law',clip:'nth:#panel-block .card|3',m:[['fg:돌 뒷길이','별표 6 뒷길이'],['fg:석축 위 건축물','건축물 층수 · 이격'],['fg:지지력 시험','생략 조건 — 지지력 시험'],['fg:배수 계획','생략 조건 — 배수 계획']]},
+ {id:'sb2_bl_hero',clip:'#bl-result-panel .result-hero',to:'#bl-result-panel .stat-grid',m:[['#bl-result-panel .rh-num','전도 Fs · 판정'],['nth:#bl-result-panel .sbox|0','활동']]},
+ {id:'sb3_bl_detail',clip:'card:안정 · 법규 검토 상세',m:[]},
+ {id:'sb4_bl_ng',pre:"__blB()",clip:'#bl-result-panel .result-hero',to:'#bl-result-panel .stat-grid',post:"__blA()",m:[['nth:#bl-result-panel .sbox|0','활동 부족']]},
  {id:'s19_a4bar',pre:"__gA();__cB();__anA();__a4('gravity')",wait:900,clip:'viewport',m:[['.preview-sel-bar','형식 선택'],['.mm-btn-print','인쇄 · PDF'],['#btn-jpg','JPG 저장'],['#a4iso-content','A4 보고서']]},
  {id:'s20_a4page',clip:'#a4iso-content',m:[]},
  {id:'s21_a4anchor',pre:"__a4('anchored')",wait:700,clip:'#a4iso-content',m:[]},
+ {id:'sa1_a4reinf',pre:"__reA();__a4('reinf')",wait:700,clip:'#a4iso-content',m:[]},
+ {id:'sa2_a4block',pre:"__blA();__a4('block')",wait:700,clip:'#a4iso-content',m:[]},
  {id:'s22_help_law',pre:"__help('law')",wait:500,fixed:true,clip:'#help-panel',m:[]},
  {id:'s23_help_formula',pre:"__help('formula')",wait:400,fixed:true,clip:'#help-panel',post:"toggleHelp();__gA()",m:[]},
  {id:"s26_proj_menu",pre:"__gA();localStorage.setItem('MANMIN_PROJECT_V1',JSON.stringify({\"사업명\": \"○○ 지식산업센터 신축공사\", \"작성자\": \"김만민 건축사\", \"updated\": \"2026-11-09 10:00\", \"from\": \"제연설비\"}));window.scrollTo(0,0);document.querySelector('.mm-proj-btn').click()",wait:700,clip:'viewport',post:"document.querySelectorAll('.mm-proj-menu').forEach(e=>e.remove())",m:[[".mm-proj-btn", "「🏢 건물개요」 단추(오른쪽 아래)"], [".mm-proj-menu button[data-a=\"save\"]", "저장 — 지금 값 담기"], [".mm-proj-menu button[data-a=\"load\"]", "불러오기"], [".mm-proj-menu button[data-a=\"exp\"]", "파일로 내보내기(.json)"], [".mm-proj-menu button[data-a=\"imp\"]", "파일 가져오기"]]},
@@ -83,6 +100,8 @@ const SHOTS=[
  }
  const EX=await pg.evaluate(()=>{const pk=r=>{const o={};['allPass','Fs_o','Fs_s','qmax','e','tri','Ka','Ea','Pv','SV','SH','Mr','Mo','theta','delta','Df','B','pass_o','pass_s','pass_b','pass_d','Treq','Tavg','LfReq','Lf_need','Tpull','Tten','Ta','Pu','T','La','Lf','n_rows','pass_req','pass_pull','pass_ten','pass_Lf','pass_La','pass_ang'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k];});return o;};
   const o={};__gA();o.gA=pk(G.result);__gB();o.gB=pk(G.result);__cA();o.cA=pk(C_RES.result);__cB();o.cB=pk(C_RES.result);__anA();o.anA=pk(AN_RES.result);__anB();o.anB=pk(AN_RES.result);
+  const pr=r=>{const o={};['allPass','allPassCalc','confirm','q_pull','need25','Fs_s','Fs_o','Fs_b','qmax','e','eLim','Ta','minRup','minPull','minSl','minLe','L','pass_L','pass_Le','needJ','minJ','Ka','theta','delta','omit','law','H','n','t'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k];});o.nrows=r.rows?r.rows.length:0;return o;};
+  __reA();o.reA=pr(RE_RES.result);__reB();o.reB=pr(RE_RES.result);__blA();o.blA=pr(BL_RES.result);__blB();o.blB=pr(BL_RES.result);
   o.gOld={Fo:2.93,Fs:1.47,note:'v5.0 기본값 — 삼각형 도심 2/3 · 상재하중 전폭 · Rankine'};
   __gA();__cB();__anA();switchTab('gravity');return o;});
  fs.writeFileSync(path.join(out,'_example.json'),JSON.stringify(EX,null,1));
