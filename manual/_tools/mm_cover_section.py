@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""MM-MANUAL v1.3 공통 절 — 「갑지(표지)」 (2026-12-28, 갑지 매뉴얼 회차 MIN 「계획 승인」 — 80.업무관리\\04.작업지시서\\전체웹_갑지_공종별테마_검토_2026-12-28.md)
-   정본: Z:\\MIN-A\\01.만민자료\\02.설계자료\\11.개발자료\\72.개발자료[매뉴공통]\\버전s-1.3\\manmin-manual-v1.3\\  — 각 매뉴얼 _tools 의 사본은 직접 고치지 말 것(inject.py --cover 로 넣고 --check 로 점검).
+"""MM-MANUAL v1.4 공통 절 — 「갑지(표지)」 (v1.4 2026-12-29 §25-6-267 매뉴얼 회차 MIN 「안 1 승인」 — JPG 갑지 공종색 반영 · v1.3 2026-12-28, 갑지 매뉴얼 회차 MIN 「계획 승인」 — 80.업무관리\\04.작업지시서\\전체웹_갑지_공종별테마_검토_2026-12-28.md)
+   정본: Z:\\MIN-A\\01.만민자료\\02.설계자료\\11.개발자료\\72.개발자료[매뉴공통]\\버전s-1.4\\manmin-manual-v1.4\\  — 각 매뉴얼 _tools 의 사본은 직접 고치지 말 것(inject.py --cover 로 넣고 --check 로 점검).
    쓰는 법(각 도구 gen_manual_*.py):
        from mm_cover_section import cover_section, COVER_TITLE
        TOC 의 3장 목록 끝에 (hid, COVER_TITLE) 한 줄, 본문 3장 끝에 cover_section(hid, '3-N', tool='도구 이름') 한 줄.
-   그림: mm_cover_capture.py 가 찍은 cv1_cover(화면 · 공종색) · cv2_mono(출력 · 흑백) · cv3_toggle(「갑지 포함」 선택칸 — 있는 도구만) + images/_marks.json 항목.
+   그림: mm_cover_capture.py 가 찍은 cv1_cover(화면 · JPG — 공종색) · cv2_mono(인쇄 · PDF — 흑백) · cv3_toggle(「갑지 포함」 선택칸 — 있는 도구만) + images/_marks.json 항목.
    범례는 그림의 번호 표시 이름을 그대로 쓴다(번호 수 = 범례 수). 그림이 없으면 그 그림만 빼고 글로만 쓴다.
    글은 모든 도구가 같다(공통 원본 79 MM-COVER 의 동작). 도구마다 다른 것은 도구 이름 · 선택칸 유무(그림 cv3 유무로 판단)뿐."""
 
@@ -34,8 +34,8 @@ def cover_section(hid, num, *, tool):
     ]
     out = [f'<h3 id="{hid}">{num}. {COVER_TITLE}</h3>',
            '<p>인쇄 · PDF · JPG 로 내보내는 계산서 맨 앞에 <b>갑지(표지) 한 장</b>이 붙습니다. 갑지가 1쪽이고 계산서 본문은 2쪽부터이며, 쪽 번호도 갑지를 1쪽으로 셉니다. 갑지 쪽에는 바닥글을 찍지 않습니다. JPG 는 갑지가 첫 장으로 따로 저장됩니다.</p>',
-           '<p><b>색</b> — 화면에서는 공종색으로 보이지만, 인쇄 · PDF · JPG 로 나가는 갑지는 <b>흑백</b>입니다(컬러 프린터에서도 같음).</p>',
-           ('<div class="pair"><div>' + _f('cv1_cover', f'화면에 보이는 갑지 — {tool}') + '</div><div>' + _f('cv2_mono', '출력되는 갑지 — 흑백') + '</div></div>') if ('cv1_cover' in MARKS and 'cv2_mono' in MARKS) else _f('cv1_cover', f'화면에 보이는 갑지 — {tool}', narrow=True),
+           '<p><b>색</b> — 화면과 <b>JPG 저장</b>은 공종색 그대로이고, <b>인쇄 · PDF</b> 로 나가는 갑지는 <b>흑백</b>입니다(컬러 프린터에서도 같음).</p>',
+           ('<div class="pair"><div>' + _f('cv1_cover', f'화면 · JPG 저장 갑지 — 공종색 · {tool}') + '</div><div>' + _f('cv2_mono', '인쇄 · PDF 갑지 — 흑백') + '</div></div>') if ('cv1_cover' in MARKS and 'cv2_mono' in MARKS) else _f('cv1_cover', f'화면 · JPG 저장 갑지 — 공종색 · {tool}', narrow=True),
            '<div class="k1">' + T(rows, ['항목', '설명']) + '</div>']
     if tg:
         out += ['<p><b>「갑지 포함」 선택칸</b> — 계산서 본문이 1쪽인 도구라 출력 단추 옆에 선택칸이 있습니다. 끄면 갑지 없이 예전처럼 본문만 출력되고, 이 브라우저가 그 선택을 기억합니다(처음은 켜짐).</p>',
